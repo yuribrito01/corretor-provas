@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Corretor de Provas</title>
+<meta name="description" content="Corrige folhas de respostas de bolinhas por foto, guarda as notas por turma e exporta CSV.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232346a8'/><circle cx='11' cy='12' r='4' fill='white'/><circle cx='21' cy='12' r='4' fill='none' stroke='white' stroke-width='2'/><circle cx='11' cy='22' r='4' fill='none' stroke='white' stroke-width='2'/><circle cx='21' cy='22' r='4' fill='white'/></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2346a8">
+<style>
+:root {
+  --paper: #eef1f4; --sheet: #ffffff; --ink: #17212b; --muted: #5b6874; --line: #d5dce3;
+  --pen: #2346a8; --pen-soft: #e3e9f8;
+  --ok: #1d7a4c; --ok-soft: #dff1e7; --bad: #b8322a; --bad-soft: #f8e1df; --warn: #a0670f; --warn-soft: #f8eed9;
+  --f-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --r: 10px; color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --paper: #11161b; --sheet: #1a2129; --ink: #e6ebf0; --muted: #9aa7b3; --line: #2c3640;
+  --pen: #8aa6ff; --pen-soft: #1f2a48; --ok: #5fd39a; --ok-soft: #173326; --bad: #ff8a80; --bad-soft: #3a1d1b; --warn: #f0b85a; --warn-soft: #3a2c14; color-scheme: dark } }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.45 var(--f-body) }
+[hidden] { display: none !important }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 18px 16px 48px; display: grid; gap: 20px }
+h1, h2, h3 { margin: 0; letter-spacing: -0.01em }
+h1 { font-size: 1.6rem; font-weight: 800 }
+h2 { font-size: 1.1rem }
+h3 { font-size: .98rem }
+.muted { color: var(--muted) }
+.mono, .num { font-family: var(--f-mono); font-variant-numeric: tabular-nums }
+header.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px }
+header.top p { margin: 4px 0 0; color: var(--muted); max-width: 70ch }
+button, .btn { font: 600 .92rem var(--f-body); border-radius: 8px; border: 1px solid var(--line); background: var(--sheet); color: var(--ink); padding: 9px 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; text-decoration: none }
+button:hover, .btn:hover { border-color: var(--pen) }
+:focus-visible { outline: 2px solid var(--pen); outline-offset: 2px }
+.primary { background: var(--pen) !important; border-color: var(--pen) !important; color: var(--sheet) !important }
+button.ghost { background: transparent }
+button.danger { color: var(--bad) }
+button.small { min-height: 34px; padding: 5px 10px; font-size: .85rem }
+button:disabled { opacity: .5; cursor: not-allowed }
+input, select, textarea { font: inherit; color: var(--ink); background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-height: 42px; width: 100% }
+textarea { min-height: 90px; resize: vertical }
+label.f { display: grid; gap: 4px; font-size: .84rem; color: var(--muted); font-weight: 700 }
+.filebtn { position: relative; overflow: hidden }
+.filebtn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; min-height: 0 }
+.card { background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: grid; gap: 14px; min-width: 0 }
+
+.setup { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; gap: 12px; align-items: end }
+.setup .acts { display: flex; gap: 8px; flex-wrap: wrap }
+.drop.drag { outline: 2px dashed var(--pen); outline-offset: 4px }
+.queue { font-size: .88rem; color: var(--muted) }
+
+.desk { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; align-items: start }
+.photo { background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r); padding: 10px; min-width: 0 }
+.photo canvas { width: 100%; height: auto; display: block; border-radius: 6px; cursor: crosshair; touch-action: manipulation }
+.photo .cap { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: .8rem; color: var(--muted); padding: 8px 2px 0 }
+.legend { display: flex; gap: 12px; flex-wrap: wrap }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 5px; vertical-align: -1px }
+.empty { padding: 44px 20px; text-align: center; color: var(--muted) }
+.idrow { display: grid; grid-template-columns: 100px 1fr; gap: 10px; align-items: end }
+.who { font-weight: 700; font-size: 1.05rem; min-height: 42px; display: flex; align-items: center; padding: 0 4px; border-bottom: 1px solid var(--line) }
+.who.unknown { color: var(--warn); font-weight: 600; font-size: .9rem }
+.srow { display: grid; grid-template-columns: minmax(0, 1fr) auto 64px; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line) }
+.srow:first-child { border-top: 0; padding-top: 2px }
+.srow .name { font-weight: 700; font-size: .92rem; min-width: 0 }
+.srow .name small { display: block; font-weight: 400; color: var(--muted) }
+.srow .man { display: flex; gap: 6px }
+.srow .man input { width: 62px; text-align: center; padding: 6px 4px; font-family: var(--f-mono); min-height: 38px }
+.srow .grade { font: 700 1.3rem var(--f-mono); text-align: right }
+.alerts { display: grid; gap: 6px }
+.alert { display: flex; gap: 10px; align-items: baseline; font-size: .88rem; padding: 8px 10px; border-radius: 8px; background: var(--warn-soft) }
+.alert b { color: var(--warn); font-family: var(--f-mono) }
+.alert.ok { background: var(--ok-soft) } .alert.ok b { color: var(--ok) }
+.alert.err { background: var(--bad-soft) } .alert.err b { color: var(--bad) }
+.row-acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end }
+.msg { font-size: .88rem; color: var(--muted); min-height: 1.2em }
+.msg.err { color: var(--bad) }
+
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; justify-content: space-between }
+.bar .l { display: flex; gap: 8px; flex-wrap: wrap }
+.tablewrap { overflow-x: auto; background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r) }
+table { border-collapse: collapse; width: 100%; font-size: .9rem }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap }
+th { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted) }
+td.n, th.n { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums }
+tr:last-child td { border-bottom: 0 }
+td.missing { color: var(--muted) }
+.g-low { color: var(--bad) } .g-mid { color: var(--warn) } .g-hi { color: var(--ok) }
+.stats { display: flex; gap: 22px; flex-wrap: wrap; font-size: .86rem; color: var(--muted) }
+.stats b { display: block; font: 700 1.25rem var(--f-mono); color: var(--ink) }
+
+details.box { background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px }
+details.box > summary { cursor: pointer; font-weight: 700 }
+.cfg { display: grid; gap: 14px; margin-top: 14px }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
+.keybox { font: 600 1rem var(--f-mono); letter-spacing: .18em; text-transform: uppercase; min-height: 70px }
+.comps { display: grid; gap: 8px }
+.comp { display: grid; grid-template-columns: minmax(0, 2fr) 70px 70px 90px minmax(0, 1.6fr) auto; gap: 8px; align-items: end }
+.comp label.f { font-size: .74rem }
+.tips { font-size: .86rem; color: var(--muted); display: grid; gap: 4px; margin: 0; padding-left: 18px }
+.chips { display: flex; gap: 6px; flex-wrap: wrap }
+.chip { font-size: .8rem; padding: 3px 9px; border-radius: 999px; background: var(--pen-soft); color: var(--ink) }
+@media (max-width: 900px) { .desk, .setup, .two { grid-template-columns: 1fr } .comp { grid-template-columns: 1fr 1fr } .comp .wide { grid-column: 1 / -1 } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Corretor de Provas</h1>
+      <p>Fotografe a folha de respostas de bolinhas (ou carregue várias fotos de uma vez). O app encontra os quadrados pretos, lê o número de chamada e as respostas, calcula as notas pelo gabarito e guarda tudo neste aparelho.</p>
+    </div>
+  </header>
+
+  <section class="card drop" id="drop">
+    <div class="setup">
+      <label class="f">Prova (gabarito)<select id="provaSel"></select></label>
+      <label class="f">Turma<select id="turmaSel"></select></label>
+      <div class="acts">
+        <label class="btn primary filebtn">Tirar foto<input id="camIn" type="file" accept="image/*" capture="environment"></label>
+        <label class="btn filebtn">Carregar imagens<input id="galIn" type="file" accept="image/*" multiple></label>
+      </div>
+    </div>
+    <div class="queue" id="queue">No computador, também dá para arrastar as fotos para esta área.</div>
+  </section>
+
+  <section class="desk">
+    <div class="photo">
+      <canvas id="cv" width="10" height="10" aria-label="Foto da folha com a leitura das bolinhas" hidden></canvas>
+      <div class="empty" id="emptyPhoto">Nenhuma folha em correção. Use “Tirar foto” ou “Carregar imagens”.</div>
+      <div class="cap">
+        <span class="legend"><span><i style="background:var(--ok)"></i>acerto</span><span><i style="background:var(--bad)"></i>erro</span><span><i style="border:2px solid var(--pen)"></i>resposta certa</span><span><i style="background:var(--warn)"></i>conferir</span></span>
+        <span>Toque numa bolinha para marcar ou desmarcar.</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Confira e salve</h2>
+      <div class="idrow">
+        <label class="f">Nº chamada<input id="numIn" class="mono" inputmode="numeric" maxlength="3"></label>
+        <div><div class="muted" style="font-size:.84rem;font-weight:700">Estudante</div><div class="who" id="who">–</div></div>
+      </div>
+      <div id="scoreRows"></div>
+      <div class="alerts" id="alerts"></div>
+      <div class="msg" id="msg"></div>
+      <div class="row-acts">
+        <button class="ghost" id="skipBtn" type="button">Descartar</button>
+        <button class="primary" id="saveBtn" type="button">Salvar e próxima</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="bar">
+      <div><h2>Resultados</h2><div class="msg" id="resTitle"></div></div>
+      <div class="l">
+        <button id="csvBtn" type="button">Exportar CSV</button>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="tablewrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+    <p class="muted" style="margin:0;font-size:.84rem">Os campos de casos e da dissertativa podem ser preenchidos depois: clique em “Editar” na linha do estudante.</p>
+  </section>
+
+  <details class="box" id="turmasBox">
+    <summary>Turmas e listas de chamada</summary>
+    <div class="cfg">
+      <div class="two">
+        <label class="f">Turma<select id="tEdSel"></select></label>
+        <label class="f">Nome da turma<input id="tName" placeholder="ex.: 2º DS A"></label>
+      </div>
+      <label class="f">Lista de chamada — um estudante por linha, na ordem da chamada. Também aceita “número;nome” ou um arquivo CSV.
+        <textarea id="tList" rows="8" placeholder="1;Ana Souza&#10;2;Bruno Lima&#10;3;Carla Dias"></textarea></label>
+      <div class="row-acts" style="justify-content:flex-start">
+        <button class="primary" id="tSave" type="button">Salvar turma</button>
+        <button id="tNew" type="button">Nova turma</button>
+        <label class="btn filebtn">Carregar CSV<input id="tCsv" type="file" accept=".csv,.txt,text/csv,text/plain"></label>
+        <button class="ghost danger" id="tDel" type="button">Excluir turma</button>
+      </div>
+      <div class="msg" id="tMsg"></div>
+    </div>
+  </details>
+
+  <details class="box" id="gabBox">
+    <summary>Gabaritos e provas</summary>
+    <div class="cfg">
+      <div class="two">
+        <label class="f">Prova<select id="pEdSel"></select></label>
+        <label class="f">Nome da prova<input id="pName"></label>
+      </div>
+      <label class="f">Gabarito — uma letra por questão, na ordem (espaços são ignorados). Até 60 questões.
+        <textarea id="pKey" class="keybox" spellcheck="false"></textarea></label>
+      <div><h3>Componentes</h3><p class="muted" style="margin:4px 0 8px;font-size:.84rem">Nota do componente = acertos × valor por acerto + itens manuais (ex.: estudos de caso). Itens manuais no formato “Caso 1:1; Caso 2:1”.</p>
+        <div class="comps" id="pComps"></div>
+        <button class="small" id="pAddComp" type="button" style="margin-top:8px">+ componente</button></div>
+      <label class="f">Notas extras, fora dos componentes (ex.: “Dissertativa:10”). Separe com ponto e vírgula.
+        <input id="pExtras" placeholder="Dissertativa:10"></label>
+      <div class="row-acts" style="justify-content:flex-start">
+        <button class="primary" id="pSave" type="button">Salvar prova</button>
+        <button id="pDup" type="button">Duplicar</button>
+        <button class="ghost danger" id="pDel" type="button">Excluir prova</button>
+        <button class="ghost" id="pReset" type="button">Restaurar provas padrão</button>
+      </div>
+      <div class="msg" id="pMsg"></div>
+    </div>
+  </details>
+
+  <details class="box">
+    <summary>Backup e dicas</summary>
+    <div class="cfg">
+      <p class="muted" style="margin:0">Tudo fica guardado só neste navegador. Para passar para outro aparelho ou não perder nada, baixe um backup de vez em quando.</p>
+      <div class="row-acts" style="justify-content:flex-start">
+        <button id="bkOut" type="button">Baixar backup (JSON)</button>
+        <label class="btn filebtn">Restaurar backup<input id="bkIn" type="file" accept=".json,application/json"></label>
+      </div>
+      <div class="msg" id="bkMsg"></div>
+      <ul class="tips">
+        <li>Fotografe de cima, com a folha inteira e os quatro quadrados pretos aparecendo.</li>
+        <li>Luz uniforme ajuda; evite sombra forte e reflexo sobre as bolinhas.</li>
+        <li>Questão com duas marcações é anulada; em branco vale zero.</li>
+        <li>No iPhone, se a foto não abrir, use Ajustes › Câmera › Formatos › “Mais compatível”.</li>
+        <li>Instale na tela inicial do celular pelo menu do navegador (“Adicionar à tela de início”).</li>
+      </ul>
+    </div>
+  </details>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

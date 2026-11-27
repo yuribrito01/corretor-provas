@@ -1,0 +1,9 @@
+{
+  "name": "Corretor de Provas",
+  "short_name": "Corretor",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#eef1f4",
+  "theme_color": "#2346a8",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
