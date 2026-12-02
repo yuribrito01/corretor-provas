@@ -50,6 +50,193 @@ const DEFAULT_PROVAS = [
     extras: [] },
 ];
 
+const DEFAULT_TURMAS = [
+ {
+  "id": "t2adm",
+  "nome": "2ª ADM",
+  "prova": "adm1",
+  "alunos": {
+   "1": "ALICE WEGNER MELO DA SILVA",
+   "2": "ANA BEATRIZ RODRIGUES MORAES",
+   "3": "ANA CLARA POLASTRO GOMES",
+   "4": "ANDRÉ COLETO DA SILVA",
+   "5": "ANNA CLARA FERREIRA DA SILVA DE OLIVEIRA",
+   "6": "DAVI LUCAS SILVA PEREIRA",
+   "7": "EVELLYN SILVA",
+   "8": "EVELLYN VITÓRIA BATISTA DE OLIVEIRA",
+   "9": "EVELYN CAROLINE E SILVA",
+   "10": "GUSTAVO QUITZAU DA CUNHA",
+   "11": "HELOISA SOUSA ALVES",
+   "13": "ISAQUE OLIVEIRA DE SOUSA",
+   "14": "JOÃO VITOR TEODORO ZAMBELO",
+   "16": "JOYCE MARIA TABORDO DE OLIVEIRA",
+   "17": "LAUANE SOARES FREITAS BRANCO",
+   "19": "LETÍCIA VITÓRIA DE SOUSA",
+   "21": "LUIZ OTÁVIO CAPARRÓS",
+   "22": "MANUELA QUINTELA DE SOUZA",
+   "23": "MARIA CAROLINY LOPES LIMA",
+   "24": "MARIA CLARA ALVES DOMINGUES",
+   "25": "MARIA DE FÁTIMA ALVES DE SOUZA",
+   "26": "MARIA EDUARDA DE SOUZA",
+   "27": "MARINA SANCHES CORRÊA",
+   "29": "SAMUEL SOARES DE OLIVEIRA",
+   "31": "THAUANNY ROBERTA DOS SANTOS FREITAS",
+   "32": "THIAGO WELLINGTON ALVES DO NASCIMENTO",
+   "33": "VITÓRIA DE SOUZA DAMASIO",
+   "34": "YASMIN SILVA DE LUNA",
+   "35": "YHONARA ALBERTINA OLIMPIA CLEMENTE"
+  }
+ },
+ {
+  "id": "t2log",
+  "nome": "2ª LOG",
+  "prova": "log1",
+  "alunos": {
+   "1": "ANA CLARA TELES SOUZA",
+   "2": "ANA JULIA DO CARMO RODRIGUES",
+   "3": "ANA KAROLLINY LUCENA DE LIMA",
+   "4": "BEATRIZ RIBEIRO SANTOS",
+   "6": "CESAR GABRIEL FERRAZ DA SILVA",
+   "7": "CHRISTOPHER WENDRICK LIRA DA SILVA",
+   "8": "DAVI OLIVEIRA SANTOS",
+   "9": "DAVI WILLIAM DA SILVA FERREIRA",
+   "10": "EVELINE ERICA DE OLIVEIRA SOBREIRO",
+   "11": "FELIPE DANIEL DE OLIVEIRA ABEL",
+   "12": "GABRIEL BALARDIN ROSADA",
+   "13": "GUILHERME AGUIAR DE SOUSA",
+   "14": "HENRIQUE DE FARIA CURAN",
+   "15": "JHULY AMANDA DE SENA DE MELO",
+   "16": "JOÃO PEDRO LOPES DIAS",
+   "19": "KAWÃ HENRYK DE GOYS AFONSO",
+   "20": "LUCAS LOPES DA SILVA",
+   "21": "LUCAS REIS DE BRITO",
+   "22": "LUIZ FABIANO AFONSO SANTOS",
+   "23": "MABILLY FERNANDES BUFALO",
+   "24": "MÁRCIO LEVY DOS SANTOS",
+   "25": "MARIA BLLENDA PEREIRA DIAS",
+   "28": "MATEUS PEREIRA BRITO",
+   "29": "NICOLAS CARVALHO DE SOUZA",
+   "30": "RAISSA NATIELE DOS SANTOS",
+   "31": "REBECA ARAUJO ROSA",
+   "32": "SAMIRA FERREIRA DE ALMEIDA",
+   "33": "VERONY DA LUZ DE SANTA RITA",
+   "34": "WAGNER ANDRIEL SANTOS NASCIMENTO",
+   "35": "PRISCILA NUNES DA SILVA"
+  }
+ },
+ {
+  "id": "t2ds",
+  "nome": "2ª DS",
+  "prova": "ds2",
+  "alunos": {
+   "1": "GUILHERME REIS GOMES",
+   "2": "ISABELLA VICTÓRIA TELES BORTOLETTI SILVA",
+   "3": "KIARA SOARES DA SILVA DE AVILA",
+   "4": "LUAN LIMA SILVA",
+   "5": "MATHEUS SARAIVA DE SOUSA",
+   "6": "ALLANA RIBEIRO GOBBI",
+   "7": "ANA BEATRIZ CÉSAR TAMBUQUE",
+   "8": "ANA LÚCIA DA SILVA SANTOS",
+   "10": "ASHLEY CRISTINE OLIVEIRA DOS SANTOS",
+   "11": "BIANCA LIMA DE ARAUJO",
+   "12": "BIANCA MENDES AMARAL",
+   "13": "CARLOS ROMERIO DE SOUSA NASCIMENTO",
+   "14": "DAVI DE LIMA VICENTE",
+   "15": "ESTER EMPKE BERTOLDO",
+   "16": "GRACILIANO JOSÉ DOS SANTOS NETO",
+   "17": "GUILHERME ALBINO DA SILVA",
+   "19": "GUSTAVO ALVES DOS SANTOS",
+   "20": "GUSTAVO FELIPE RAMOS DUARTE",
+   "21": "HAVY PINHEIRO FORTE",
+   "22": "HEITOR BRAUM GIATTI",
+   "23": "ISABELA CRISTINA ZAMBONINI",
+   "24": "LUCAS PEDRO DA SILVA",
+   "25": "LUÍS FELIPE CONCEIÇÃO ANTUNES DA GAMA",
+   "26": "MARIA CLARA DA SILVA OLIVEIRA",
+   "27": "MARIA EDUARDA DE AZEVEDO RODRIGUES MARTINS",
+   "28": "MIGUEL AUGUSTO BANDEIRA",
+   "29": "PEDRO HENRIQUE FERREIRA SILVA",
+   "31": "RAYSSA MANUELA FLORÊNCIO BARBOSA",
+   "32": "RICHARD HACKMAM DE OLIVEIRA",
+   "33": "THIAGO BOTELHO GODOY",
+   "34": "YRAN GUSTAVO SANTOS LIMA",
+   "35": "MIGUEL HENRIQUE GONÇALVES DA SILVA"
+  }
+ },
+ {
+  "id": "t3adm",
+  "nome": "3ª ADM",
+  "prova": "adm3",
+  "alunos": {
+   "1": "AMANDA FRANCIÉLLY RODRIGUES DE FARIA",
+   "2": "ANA BEATRIZ FREITAS DE CAMPOS",
+   "3": "ANA CAROLINE DELPHINO",
+   "5": "BIANCA DOS SANTOS MELCHIOR FERRAZ",
+   "6": "ELOÁ TABORDO DIAS",
+   "7": "ENZO EZEQUIEL DE OLIVEIRA SANTANA",
+   "8": "FABRÍCIO DONIZETTI SANTOS FRANCISCO",
+   "9": "GIOVANNA VITÓRIA SANTOS FORTE",
+   "10": "GUILHERME LOPES SIQUEIRA",
+   "11": "HELLEN CRISTINA BERNARDO DE FREITAS",
+   "13": "HENRIQUE SOUZA CLARO DE AGUIAR",
+   "14": "ISAAC WOLHK DE MORAES",
+   "15": "JENIFFER CAMILA DA SILVA FERREIRA",
+   "16": "JOÃO EDUARDO SHOLFES",
+   "17": "JOSUÉ DA SILVA PINTO",
+   "18": "LEANDRO LUIZ RODRIGUES DE OLIVEIRA FILHO",
+   "20": "MATHEWS PABLO RODRIGUES LIMA DA SILVA",
+   "21": "MIGUEL YURI GOMES DA SILVA",
+   "22": "RAUL BARBOSA RIBEIRO",
+   "23": "REGINA SAYURI TOSA",
+   "24": "ROBERT PEREIRA DE ARAÚJO",
+   "25": "VITÓRIA APARECIDA DOS SANTOS PEREIRA",
+   "26": "WEVERTON LEME DA SILVA",
+   "27": "YAN GUSTAVO DOS SANTOS SILVA",
+   "28": "YASMIM CAMILLY DA SILVA VIDAL",
+   "29": "YASMIN GABRIELY BARBOSA",
+   "30": "MATHEUS HENRIQUE GONÇALVES PRIMO"
+  }
+ },
+ {
+  "id": "t3log",
+  "nome": "3ª LOG",
+  "prova": "log3",
+  "alunos": {
+   "1": "AMANDA RODRIGUES DE RAMOS",
+   "2": "ANA JULIA MARQUES SOUZA",
+   "3": "ANNA CLARA GARCIA OLIVEIRA",
+   "4": "CARLOS EDUARDO DE SOUSA NASCIMENTO",
+   "5": "EDUARDO DA SILVA LUÍS",
+   "6": "EDUARDO FELIPPE GRANGE SILVA",
+   "7": "EMELLY BICALHO VIANA",
+   "8": "EMILLY ALVES DE OLIVEIRA",
+   "9": "FABRICIO BATISTA CAMILO",
+   "10": "FELIPE OLIVEIRA CAMPOS DE SOUZA",
+   "11": "GABRIEL PEDRO VIDAL",
+   "12": "GABRIELE BARBOSA DOS SANTOS",
+   "13": "GABRIELLY VICENTIN PEREIRA DE OLIVEIRA",
+   "14": "HEITOR FIGUEIREDO MASANO",
+   "15": "HELOISA RODRIGUES DOS SANTOS",
+   "16": "JHON ANTHONY SCAPINELLI DOS REIS",
+   "18": "KÉVELLY NAIARA GOMES DE SOUZA",
+   "19": "KEVIN MANOEL ANDRADE OLIVEIRA",
+   "20": "LEONA CATHARINE TIZZIANI BUCHOLI",
+   "21": "LÍVIA MARIA DA SILVA",
+   "22": "LUCCAS MATHEUS LOPES DA CUNHA",
+   "23": "MIGUEL DE CAMARGO ROSA",
+   "24": "NICOLY EDUARDA CONSTANCIO RAMOS",
+   "25": "PEDRO HENRIQUE DE LIMA AGUSTINHO",
+   "26": "PEDRO LUIZ SANTOS DO NASCIMENTO",
+   "27": "RAFAELA BUENO PINA",
+   "28": "RENAN JESUS DOS SANTOS",
+   "29": "RYANNA CRISTINA DA SILVA ALVES",
+   "30": "SAMUEL LOBO BIANCHI",
+   "31": "STEFANY VICTORIA LEITE DE MORAES",
+   "32": "THÁMMILY SILVA LOPES"
+  }
+ }
+];
+
 /* =========================================================================
    Armazenamento local
    ========================================================================= */
@@ -60,7 +247,12 @@ function load() {
   try { const raw = localStorage.getItem(STORE); S = raw ? JSON.parse(raw) : blank(); } catch (e) { S = blank(); }
   S.provas ||= []; S.turmas ||= []; S.res ||= {}; S.sel ||= {};
   if (!S.provas.length) S.provas = JSON.parse(JSON.stringify(DEFAULT_PROVAS));
+  // turmas padrão (listas de chamada): entram uma vez; o que o professor editar depois é mantido
+  S.turmas = S.turmas.filter(t => !(t.nome === "Minha turma" && !Object.keys(t.alunos || {}).length));
+  S.seeded ||= [];
+  DEFAULT_TURMAS.forEach(d => { if (!S.seeded.includes(d.id)) { S.seeded.push(d.id); if (!S.turmas.some(t => t.id === d.id)) S.turmas.push(JSON.parse(JSON.stringify(d))); } });
   if (!S.turmas.length) S.turmas = [{ id: "t" + Date.now(), nome: "Minha turma", alunos: {} }];
+  if (!S.sel.turma || !S.turmas.some(t => t.id === S.sel.turma)) { S.sel.turma = S.turmas[0].id; const p0 = S.turmas[0].prova; if (p0) S.sel.prova = p0; }
 }
 let storageWarned = false;
 function persist() {
@@ -291,7 +483,11 @@ function fillSelects() {
   ps.value = S.sel.prova; ts.value = S.sel.turma;
 }
 $("provaSel").addEventListener("change", e => { S.sel.prova = e.target.value; persist(); show(); renderTable(); });
-$("turmaSel").addEventListener("change", e => { S.sel.turma = e.target.value; persist(); show(); renderTable(); });
+$("turmaSel").addEventListener("change", e => {
+  S.sel.turma = e.target.value;
+  const p = turma().prova; if (p && S.provas.some(x => x.id === p)) { S.sel.prova = p; $("provaSel").value = p; }
+  persist(); show(); renderTable();
+});
 
 /* ---------- fila de imagens ---------- */
 async function loadImage(src) {
