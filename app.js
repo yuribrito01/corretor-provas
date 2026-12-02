@@ -653,10 +653,12 @@ $("saveBtn").addEventListener("click", () => {
 const SYNC_KEY = "corretor-sync.v1";
 let SY = {};
 try { SY = JSON.parse(localStorage.getItem(SYNC_KEY)) || {}; } catch (e) { SY = {}; }
+const SYNC_PADRAO = { url: "https://script.google.com/macros/s/AKfycby8OzAf9MrOWOTcGZv_QAk5GHPJUUDgKBUWQYf2QdylflkacIb2IZy5EaxBRNKqHJBe/exec", k: "Prova-FIEC-5Z7gFl" };
+if (!SY.url) SY = { ...SYNC_PADRAO };  // já vem ligado à planilha da equipe, sem configurar nada
 const saveSY = () => { try { localStorage.setItem(SYNC_KEY, JSON.stringify(SY)); } catch (e) {} };
 (function fromLink() {  // link com ?s=URL&k=SENHA configura o aparelho sozinho
   const q = new URLSearchParams(location.search);
-  if (q.get("s")) { SY.url = q.get("s"); SY.k = "-"; saveSY(); history.replaceState(null, "", location.pathname); }
+  if (q.get("s")) { SY.url = q.get("s"); SY.k = SYNC_PADRAO.k; saveSY(); history.replaceState(null, "", location.pathname); }
 })();
 
 function toItem(k) {
@@ -924,7 +926,7 @@ function fillSyncUI() {
 $("syOn").addEventListener("click", () => {
   const u = $("syUrl").value.trim();
   if (!/^https:\/\/script\.google\.com\//.test(u)) { setSyncState("Cole o endereço do app da Web (começa com https://script.google.com/).", "err"); return; }
-  SY = { url: u, k: "-" }; saveSY(); fillSyncUI(); syncNow();
+  SY = { url: u, k: SYNC_PADRAO.k }; saveSY(); fillSyncUI(); syncNow();
 });
 $("syOff").addEventListener("click", () => { SY = {}; saveSY(); fillSyncUI(); setSyncState("Sincronização desligada neste aparelho. As notas continuam salvas aqui.", ""); });
 $("syLink").addEventListener("click", async () => {
