@@ -656,7 +656,7 @@ try { SY = JSON.parse(localStorage.getItem(SYNC_KEY)) || {}; } catch (e) { SY = 
 const saveSY = () => { try { localStorage.setItem(SYNC_KEY, JSON.stringify(SY)); } catch (e) {} };
 (function fromLink() {  // link com ?s=URL&k=SENHA configura o aparelho sozinho
   const q = new URLSearchParams(location.search);
-  if (q.get("s") && q.get("k")) { SY.url = q.get("s"); SY.k = q.get("k"); saveSY(); history.replaceState(null, "", location.pathname); }
+  if (q.get("s")) { SY.url = q.get("s"); SY.k = "-"; saveSY(); history.replaceState(null, "", location.pathname); }
 })();
 
 function toItem(k) {
@@ -917,18 +917,18 @@ $("bkIn").addEventListener("change", async e => {
 
 /* ---------- interface da sincronização ---------- */
 function fillSyncUI() {
-  $("syUrl").value = SY.url || ""; $("syKey").value = SY.k || "";
+  $("syUrl").value = SY.url || ""; 
   $("syOff").hidden = !(SY.url && SY.k);
   $("syLink").hidden = !(SY.url && SY.k);
 }
 $("syOn").addEventListener("click", () => {
-  const u = $("syUrl").value.trim(), k = $("syKey").value.trim();
-  if (!/^https:\/\/script\.google\.com\//.test(u) || !k) { setSyncState("Cole o endereço do app da Web (começa com https://script.google.com/) e a senha da equipe.", "err"); return; }
-  SY = { url: u, k }; saveSY(); fillSyncUI(); syncNow();
+  const u = $("syUrl").value.trim();
+  if (!/^https:\/\/script\.google\.com\//.test(u)) { setSyncState("Cole o endereço do app da Web (começa com https://script.google.com/).", "err"); return; }
+  SY = { url: u, k: "-" }; saveSY(); fillSyncUI(); syncNow();
 });
 $("syOff").addEventListener("click", () => { SY = {}; saveSY(); fillSyncUI(); setSyncState("Sincronização desligada neste aparelho. As notas continuam salvas aqui.", ""); });
 $("syLink").addEventListener("click", async () => {
-  const link = `${location.origin}${location.pathname}?s=${encodeURIComponent(SY.url)}&k=${encodeURIComponent(SY.k)}`;
+  const link = `${location.origin}${location.pathname}?s=${encodeURIComponent(SY.url)}`;
   try { await navigator.clipboard.writeText(link); setSyncState("Link copiado. Mande no grupo: quem abrir já fica conectado.", "ok"); }
   catch (e) { prompt("Copie este link e mande no grupo:", link); }
 });

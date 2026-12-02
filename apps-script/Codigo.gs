@@ -46,14 +46,14 @@ function lerTudo_() {
 }
 
 function doGet(e) {
-  if (!e || !e.parameter || e.parameter.k !== SENHA) return saida_({ erro: "senha" });
+  
   return saida_({ ok: true, itens: lerTudo_() });
 }
 
 function doPost(e) {
   let corpo;
   try { corpo = JSON.parse(e.postData.contents); } catch (err) { return saida_({ erro: "formato" }); }
-  if (!corpo || corpo.k !== SENHA) return saida_({ erro: "senha" });
+  if (!corpo) return saida_({ erro: "formato" });
   const lock = LockService.getScriptLock();
   lock.waitLock(25000);
   try {
