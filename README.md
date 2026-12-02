@@ -18,3 +18,11 @@ Funciona sem servidor: todo o processamento acontece no aparelho. Nenhuma foto �
 
 ## Publicação
 O site é publicado pelo GitHub Pages a partir da branch `main` (pasta raiz).
+
+## Planilha compartilhada (tempo real)
+
+1. Abra a planilha > Extensões > Apps Script, cole `apps-script/Codigo.gs`, troque a `SENHA` e implante como **App da Web** (executar como você, acesso para qualquer pessoa).
+2. No app: *Planilha compartilhada (tempo real)* > cole o endereço do app da Web e a senha > Conectar.
+3. Botão **Copiar link para os colegas**: quem abrir o link já fica conectado.
+
+As notas ficam no aparelho e na planilha (abas `Notas` e `dados`). O que foi corrigido antes de ligar sobe sozinho na primeira sincronização.

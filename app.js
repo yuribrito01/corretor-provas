@@ -245,7 +245,7 @@ let S;
 function blank() { return { provas: JSON.parse(JSON.stringify(DEFAULT_PROVAS)), turmas: [{ id: "t" + Date.now(), nome: "Minha turma", alunos: {} }], res: {}, sel: {} }; }
 function load() {
   try { const raw = localStorage.getItem(STORE); S = raw ? JSON.parse(raw) : blank(); } catch (e) { S = blank(); }
-  S.provas ||= []; S.turmas ||= []; S.res ||= {}; S.sel ||= {};
+  S.provas ||= []; S.turmas ||= []; S.res ||= {}; S.sel ||= {}; S.del ||= {};
   if (!S.provas.length) S.provas = JSON.parse(JSON.stringify(DEFAULT_PROVAS));
   // turmas padrão (listas de chamada): entram uma vez; o que o professor editar depois é mantido
   S.turmas = S.turmas.filter(t => !(t.nome === "Minha turma" && !Object.keys(t.alunos || {}).length));
@@ -264,6 +264,8 @@ load();
 const prova = () => S.provas.find(p => p.id === S.sel.prova) || S.provas[0];
 const turma = () => S.turmas.find(t => t.id === S.sel.turma) || S.turmas[0];
 const resKey = (pid, tid, n) => `${pid}|${tid}|${n}`;
+// apaga um resultado deixando um registro da exclusão (para a exclusão chegar aos outros aparelhos)
+function delRes(k) { if (S.res[k]) { delete S.res[k]; S.del[k] = new Date().toISOString(); } }
 
 /* =========================================================================
    Álgebra e leitura da imagem
@@ -638,10 +640,88 @@ $("saveBtn").addEventListener("click", () => {
   if (!Number.isFinite(n) || n < 1) { setMsg($("msg"), "Informe o número de chamada.", true); $("numIn").focus(); return; }
   const info = interpret(cur.sheet, p);
   S.res[resKey(p.id, t.id, n)] = { prova: p.id, turma: t.id, numero: n, respostas: info.ans, manual: cur.manual, extras: cur.extras, atualizado: new Date().toISOString() };
-  persist(); renderTable();
+  delete S.del[resKey(p.id, t.id, n)];
+  persist(); renderTable(); syncNow();
   const done = `Salvo: nº ${n}${studentName(n) ? " – " + studentName(n) : ""}.`;
   next().then(() => setMsg($("msg"), cur ? done : done + " Fila concluída."));
 });
+
+
+/* =========================================================================
+   Sincronização em tempo real com a planilha (Google Apps Script)
+   ========================================================================= */
+const SYNC_KEY = "corretor-sync.v1";
+let SY = {};
+try { SY = JSON.parse(localStorage.getItem(SYNC_KEY)) || {}; } catch (e) { SY = {}; }
+const saveSY = () => { try { localStorage.setItem(SYNC_KEY, JSON.stringify(SY)); } catch (e) {} };
+(function fromLink() {  // link com ?s=URL&k=SENHA configura o aparelho sozinho
+  const q = new URLSearchParams(location.search);
+  if (q.get("s") && q.get("k")) { SY.url = q.get("s"); SY.k = q.get("k"); saveSY(); history.replaceState(null, "", location.pathname); }
+})();
+
+function toItem(k) {
+  const r = S.res[k], p = S.provas.find(x => x.id === r.prova), t = S.turmas.find(x => x.id === r.turma);
+  let media = "", detalhe = "";
+  if (p) { const sc = score(p, r.respostas, r.manual, r.extras); media = fmt(sc.media); detalhe = p.comps.map((c, i) => `${short(c.nome)} ${fmt(sc.comps[i].nota)}`).join(" · "); }
+  return { chave: k, atualizado: r.atualizado || "1970-01-01T00:00:00.000Z", apagado: "", prova: r.prova, turma: r.turma, numero: r.numero,
+    respostas: r.respostas, manual: JSON.stringify(r.manual ?? null), extras: JSON.stringify(r.extras ?? null),
+    turmaNome: t ? t.nome : r.turma, provaNome: p ? p.nome : r.prova, aluno: (t && t.alunos[r.numero]) || "", media, detalhe };
+}
+function toTomb(k) { const [prova, turma, n] = k.split("|"); return { chave: k, atualizado: S.del[k], apagado: "1", prova, turma, numero: Number(n), respostas: "", manual: "", extras: "", turmaNome: "", provaNome: "", aluno: "", media: "", detalhe: "" }; }
+const safeJSON = s => { try { return JSON.parse(s); } catch (e) { return null; } };
+
+// junta o que veio da planilha com o que há neste aparelho (vale sempre o mais recente)
+function mergeRemote(itens) {
+  let changed = false; const rmap = {};
+  for (const it of itens) {
+    const k = it.chave; rmap[k] = it;
+    const loc = S.res[k], tomb = S.del[k];
+    if (it.apagado === "1") {
+      if (loc && (loc.atualizado || "") <= it.atualizado) { delete S.res[k]; changed = true; }
+      if (!loc || (loc.atualizado || "") <= it.atualizado) { if (!tomb || tomb < it.atualizado) S.del[k] = it.atualizado; }
+    } else {
+      if (tomb && tomb > it.atualizado) continue;                       // apaguei depois: mantém apagado
+      if (!loc || (loc.atualizado || "") < it.atualizado) {
+        S.res[k] = { prova: it.prova, turma: it.turma, numero: Number(it.numero), respostas: it.respostas, manual: safeJSON(it.manual), extras: safeJSON(it.extras), atualizado: it.atualizado };
+        delete S.del[k]; changed = true;
+      }
+    }
+  }
+  return { changed, rmap };
+}
+async function syncCall(body) {
+  const r = body
+    ? await fetch(SY.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ k: SY.k, itens: body }) })
+    : await fetch(`${SY.url}${SY.url.includes("?") ? "&" : "?"}k=${encodeURIComponent(SY.k)}&_=${Date.now()}`);
+  const j = await r.json();
+  if (j.erro) throw new Error(j.erro === "senha" ? "Senha da equipe incorreta." : j.erro);
+  return j.itens || [];
+}
+let syncBusy = false, syncAgain = false;
+function setSyncState(txt, cls) {
+  for (const id of ["syncPill", "syncMsg"]) { const el = $(id); if (el) { el.textContent = txt; el.className = (id === "syncPill" ? "pill " : "msg ") + (cls || ""); } }
+}
+async function syncNow() {
+  if (!SY.url || !SY.k) { setSyncState("", ""); return; }
+  if (syncBusy) { syncAgain = true; return; }
+  syncBusy = true; setSyncState("sincronizando…", "");
+  try {
+    let { changed, rmap } = mergeRemote(await syncCall());
+    const out = [];
+    for (const k of Object.keys(S.res)) { const rm = rmap[k]; if (!rm || (S.res[k].atualizado || "") > rm.atualizado) out.push(toItem(k)); }
+    for (const k of Object.keys(S.del)) { const rm = rmap[k]; if (!S.res[k] && (!rm || S.del[k] > rm.atualizado)) out.push(toTomb(k)); }
+    if (out.length) { const m = mergeRemote(await syncCall(out)); changed = changed || m.changed; }
+    persist();
+    if (changed && !document.getElementById("edOk")) renderTable();
+    const h = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    setSyncState(`sincronizado às ${h}`, "ok");
+  } catch (e) {
+    setSyncState(/Senha/.test(e.message) ? e.message : "sem conexão com a planilha (as notas ficam salvas aqui e sobem depois)", "err");
+  } finally { syncBusy = false; if (syncAgain) { syncAgain = false; setTimeout(syncNow, 300); } }
+}
+setInterval(() => { if (!document.hidden) syncNow(); }, 8000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) syncNow(); });
+addEventListener("online", syncNow);
 
 /* ---------- resultados ---------- */
 function resultsFor(p, t) {
@@ -666,7 +746,7 @@ function renderTable() {
     const n = +b.closest("tr").dataset.n, k = resKey(p.id, t.id, n);
     if (b.dataset.act === "del") {
       if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Confirmar"; setTimeout(() => { b.dataset.armed = ""; b.textContent = "Excluir"; }, 3500); return; }
-      delete S.res[k]; persist(); renderTable();
+      delRes(k); persist(); renderTable(); syncNow();
     } else editRow(k, b.closest("tr"));
   }));
   if (list.length) {
@@ -687,7 +767,7 @@ function editRow(k, tr) {
   row.innerHTML = `<td colspan="${p.comps.length + 5 + (p.extras || []).length}"><div class="cfg" style="margin:0"><div class="comps">${fields.map((f, i) => `<label class="f">${esc(f.lab)}<input id="ed${i}" ${f.text ? 'class="mono"' : 'inputmode="decimal"'} value="${esc(f.text ? f.get() : fmt(f.get()))}"></label>`).join("")}</div><div class="row-acts" style="justify-content:flex-start"><button class="primary small" id="edOk">Salvar</button><button class="small" id="edNo">Cancelar</button></div></div></td>`;
   tr.after(row);
   row.querySelector("#edNo").onclick = () => row.remove();
-  row.querySelector("#edOk").onclick = () => { fields.forEach((f, i) => { const v = $("ed" + i).value; f.set(f.text ? v : parseN(v)); }); r.atualizado = new Date().toISOString(); persist(); renderTable(); };
+  row.querySelector("#edOk").onclick = () => { fields.forEach((f, i) => { const v = $("ed" + i).value; f.set(f.text ? v : parseN(v)); }); r.atualizado = new Date().toISOString(); persist(); renderTable(); syncNow(); };
 }
 
 /* ---------- CSV ---------- */
@@ -749,7 +829,7 @@ $("tDel").addEventListener("click", e => {
   if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Confirmar exclusão"; setTimeout(() => { b.dataset.armed = ""; b.textContent = "Excluir turma"; }, 3500); return; }
   const id = $("tEdSel").value;
   S.turmas = S.turmas.filter(t => t.id !== id);
-  Object.keys(S.res).forEach(k => { if (S.res[k].turma === id) delete S.res[k]; });
+  Object.keys(S.res).forEach(k => { if (S.res[k].turma === id) delRes(k); });
   persist(); fillSelects(); fillTurmaEditor(); renderTable(); show(); setMsg($("tMsg"), "Turma excluída.");
 });
 $("tCsv").addEventListener("change", async e => {
@@ -812,7 +892,7 @@ $("pDel").addEventListener("click", e => {
   if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Confirmar exclusão"; setTimeout(() => { b.dataset.armed = ""; b.textContent = "Excluir prova"; }, 3500); return; }
   const id = $("pEdSel").value;
   S.provas = S.provas.filter(p => p.id !== id);
-  Object.keys(S.res).forEach(k => { if (S.res[k].prova === id) delete S.res[k]; });
+  Object.keys(S.res).forEach(k => { if (S.res[k].prova === id) delRes(k); });
   persist(); fillSelects(); fillProvaEditor(); renderTable(); show(); setMsg($("pMsg"), "Prova excluída.");
 });
 $("pReset").addEventListener("click", e => {
@@ -834,8 +914,27 @@ $("bkIn").addEventListener("change", async e => {
   } catch (err) { setMsg($("bkMsg"), "Esse arquivo não é um backup válido do corretor.", true); }
 });
 
+
+/* ---------- interface da sincronização ---------- */
+function fillSyncUI() {
+  $("syUrl").value = SY.url || ""; $("syKey").value = SY.k || "";
+  $("syOff").hidden = !(SY.url && SY.k);
+  $("syLink").hidden = !(SY.url && SY.k);
+}
+$("syOn").addEventListener("click", () => {
+  const u = $("syUrl").value.trim(), k = $("syKey").value.trim();
+  if (!/^https:\/\/script\.google\.com\//.test(u) || !k) { setSyncState("Cole o endereço do app da Web (começa com https://script.google.com/) e a senha da equipe.", "err"); return; }
+  SY = { url: u, k }; saveSY(); fillSyncUI(); syncNow();
+});
+$("syOff").addEventListener("click", () => { SY = {}; saveSY(); fillSyncUI(); setSyncState("Sincronização desligada neste aparelho. As notas continuam salvas aqui.", ""); });
+$("syLink").addEventListener("click", async () => {
+  const link = `${location.origin}${location.pathname}?s=${encodeURIComponent(SY.url)}&k=${encodeURIComponent(SY.k)}`;
+  try { await navigator.clipboard.writeText(link); setSyncState("Link copiado. Mande no grupo: quem abrir já fica conectado.", "ok"); }
+  catch (e) { prompt("Copie este link e mande no grupo:", link); }
+});
+
 /* ---------- início ---------- */
-fillSelects(); fillTurmaEditor(); fillProvaEditor(); renderTable(); show();
+fillSelects(); fillTurmaEditor(); fillProvaEditor(); renderTable(); show(); fillSyncUI(); syncNow();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
-window.__omr = { readSheet, interpret, score, toGray, processItem, addFiles, BUBBLES, get cur() { return cur; }, get S() { return S; } };
+window.__omr = { syncNow, mergeRemote, persist, delRes, readSheet, interpret, score, toGray, processItem, addFiles, BUBBLES, get cur() { return cur; }, get S() { return S; } };
 })();

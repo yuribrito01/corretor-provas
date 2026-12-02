@@ -77,6 +77,9 @@ label.f { display: grid; gap: 4px; font-size: .84rem; color: var(--muted); font-
 .row-acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end }
 .msg { font-size: .88rem; color: var(--muted); min-height: 1.2em }
 .msg.err { color: var(--bad) }
+.pill { font-size: .72rem; font-weight: 500; color: var(--muted); margin-left: .4rem }
+.pill.ok { color: #2e7d32 }
+.pill.err { color: var(--bad) }
 
 .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; justify-content: space-between }
 .bar .l { display: flex; gap: 8px; flex-wrap: wrap }
@@ -154,7 +157,7 @@ details.box > summary { cursor: pointer; font-weight: 700 }
 
   <section class="card">
     <div class="bar">
-      <div><h2>Resultados</h2><div class="msg" id="resTitle"></div></div>
+      <div><h2>Resultados <span id="syncPill" class="pill"></span></h2><div class="msg" id="resTitle"></div></div>
       <div class="l">
         <button id="csvBtn" type="button">Exportar CSV</button>
       </div>
@@ -207,10 +210,27 @@ details.box > summary { cursor: pointer; font-weight: 700 }
     </div>
   </details>
 
+  <details class="box" id="syncBox">
+    <summary>Planilha compartilhada (tempo real)</summary>
+    <div class="cfg">
+      <p class="muted" style="margin:0">Liga este aparelho à planilha da equipe: as notas que você salvar aparecem para os outros professores em poucos segundos, e as deles aparecem aqui. Funciona sem internet e sobe quando a conexão volta.</p>
+      <div class="two">
+        <label class="f">Endereço do app da Web<input id="syUrl" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocomplete="off"></label>
+        <label class="f">Senha da equipe<input id="syKey" autocapitalize="off" autocomplete="off"></label>
+      </div>
+      <div class="row-acts" style="justify-content:flex-start">
+        <button id="syOn" class="primary" type="button">Conectar</button>
+        <button id="syLink" type="button" hidden>Copiar link para os colegas</button>
+        <button id="syOff" type="button" hidden>Desligar</button>
+      </div>
+      <div class="msg" id="syncMsg"></div>
+    </div>
+  </details>
+
   <details class="box">
     <summary>Backup e dicas</summary>
     <div class="cfg">
-      <p class="muted" style="margin:0">Tudo fica guardado só neste navegador. Para passar para outro aparelho ou não perder nada, baixe um backup de vez em quando.</p>
+      <p class="muted" style="margin:0">As notas ficam guardadas neste navegador (e na planilha, se você ligar a sincronização). Para passar para outro aparelho ou não perder nada, baixe um backup de vez em quando.</p>
       <div class="row-acts" style="justify-content:flex-start">
         <button id="bkOut" type="button">Baixar backup (JSON)</button>
         <label class="btn filebtn">Restaurar backup<input id="bkIn" type="file" accept=".json,application/json"></label>
